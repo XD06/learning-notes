@@ -13,31 +13,31 @@
 
 ---
 
-## 二、 AC6005 无线控制器基础配置
+## 二、 AC6005 无线控制器基础配置与逐行注释
 
 ### 1. 基础 VLAN 与接口配置
 ```huawei
-<Huawei> system-view
-[Huawei] sysname AC6005-WLAN
+<Huawei> system-view                                        # 进入系统视图
+[Huawei] sysname AC6005-WLAN                                # 设备重命名为 AC6005 控制器
 
-# 批量创建业务与管理 VLAN
-[AC6005-WLAN] vlan batch 10 20 30 99 100
+# 1. 批量创建业务与管理 VLAN
+[AC6005-WLAN] vlan batch 10 20 30 99 100                    # 在 AC 本地创建对应的业务与管理 VLAN
 
-# 配置上行 Trunk 接口 (GE0/0/1 连 S5700 GE0/0/4)
+# 2. 配置上行 Trunk 接口 (GE0/0/1 连 S5700 核心交换机 GE0/0/4)
 [AC6005-WLAN] interface GigabitEthernet 0/0/1
-[AC6005-WLAN-GigabitEthernet0/0/1] description Trunk-To-CoreSW
-[AC6005-WLAN-GigabitEthernet0/0/1] port link-type trunk
-[AC6005-WLAN-GigabitEthernet0/0/1] port trunk allow-pass vlan 10 20 30 99 100
+[AC6005-WLAN-GigabitEthernet0/0/1] description Trunk-To-CoreSW # 描述：连接核心交换机
+[AC6005-WLAN-GigabitEthernet0/0/1] port link-type trunk     # 设为 Trunk 模式
+[AC6005-WLAN-GigabitEthernet0/0/1] port trunk allow-pass vlan 10 20 30 99 100 # 允许所有无线 VLAN 通过
 [AC6005-WLAN-GigabitEthernet0/0/1] quit
 
-# 配置 AC 管理 Vlanif 虚接口 IP
+# 3. 配置 AC 管理 Vlanif 虚接口 IP
 [AC6005-WLAN] interface Vlanif 99
-[AC6005-WLAN-Vlanif99] description AC-Management-IP
-[AC6005-WLAN-Vlanif99] ip address 192.168.99.2 255.255.255.0
+[AC6005-WLAN-Vlanif99] description AC-Management-IP         # 接口描述：AC 管理 IP
+[AC6005-WLAN-Vlanif99] ip address 192.168.99.2 255.255.255.0 # 配置 AC 的自身管理 IP (AP 将与此 IP 建立 CAPWAP 通信)
 [AC6005-WLAN-Vlanif99] quit
 
-# 指定 CAPWAP 隧道源接口 (AP 与 AC 通信接口)
-[AC6005-WLAN] capwap source interface Vlanif 99
+# 4. 指定 CAPWAP 隧道源接口 (AC 用哪个 IP 监听并管理 AP)
+[AC6005-WLAN] capwap source interface Vlanif 99             # 【核心命令】绑定 Vlanif 99 作为 CAPWAP 隧道的源接口
 ```
 
 ---
@@ -47,12 +47,14 @@
 进入 WLAN 视图配置无线射频与认证参数：
 
 ```huawei
-[AC6005-WLAN] wlan
+[AC6005-WLAN] wlan                                          # 进入 WLAN 专用配置视图
 
-# 1. 配置安全模板 (Security Profile)
+# ==========================================
+# 1. 配置安全模板 (Security Profile) - 定义 WiFi 密码
+# ==========================================
 # 技术部安全模板
-[AC6005-WLAN-wlan-view] security-profile name sec-tech
-[AC6005-WLAN-wlan-sec-prof-sec-tech] security wpa2 psk pass-phrase Tech@2026! aes
+[AC6005-WLAN-wlan-view] security-profile name sec-tech       # 创建名为 sec-tech 的安全模板
+[AC6005-WLAN-wlan-sec-prof-sec-tech] security wpa2 psk pass-phrase Tech@2026! aes # 采用 WPA2-PSK 加密，密码为 Tech@2026!
 [AC6005-WLAN-wlan-sec-prof-sec-tech] quit
 
 # 市场部安全模板
@@ -65,64 +67,73 @@
 [AC6005-WLAN-wlan-sec-prof-sec-finance] security wpa2 psk pass-phrase Finance@2026! aes
 [AC6005-WLAN-wlan-sec-prof-sec-finance] quit
 
-# 访客区安全模板
+# 访客区安全模板 (较简单密码或开放)
 [AC6005-WLAN-wlan-view] security-profile name sec-guest
 [AC6005-WLAN-wlan-sec-prof-sec-guest] security wpa2 psk pass-phrase Guest@2026 aes
 [AC6005-WLAN-wlan-sec-prof-sec-guest] quit
 
-# 2. 配置 SSID 模板 (SSID Profile)
-[AC6005-WLAN-wlan-view] ssid-profile name ssid-tech
-[AC6005-WLAN-wlan-ssid-prof-ssid-tech] ssid Tech-WiFi
+# ==========================================
+# 2. 配置 SSID 模板 (SSID Profile) - 定义 WiFi 广播名称
+# ==========================================
+[AC6005-WLAN-wlan-view] ssid-profile name ssid-tech          # 创建名为 ssid-tech 的 SSID 模板
+[AC6005-WLAN-wlan-ssid-prof-ssid-tech] ssid Tech-WiFi        # 手机搜到的 WiFi 名称为 Tech-WiFi
 [AC6005-WLAN-wlan-ssid-prof-ssid-tech] quit
 
 [AC6005-WLAN-wlan-view] ssid-profile name ssid-market
-[AC6005-WLAN-wlan-ssid-prof-ssid-market] ssid Market-WiFi
+[AC6005-WLAN-wlan-ssid-prof-ssid-market] ssid Market-WiFi    # WiFi 名称：Market-WiFi
 [AC6005-WLAN-wlan-ssid-prof-ssid-market] quit
 
 [AC6005-WLAN-wlan-view] ssid-profile name ssid-finance
-[AC6005-WLAN-wlan-ssid-prof-ssid-finance] ssid Finance-WiFi
+[AC6005-WLAN-wlan-ssid-prof-ssid-finance] ssid Finance-WiFi  # WiFi 名称：Finance-WiFi
 [AC6005-WLAN-wlan-ssid-prof-ssid-finance] quit
 
 [AC6005-WLAN-wlan-view] ssid-profile name ssid-guest
-[AC6005-WLAN-wlan-ssid-prof-ssid-guest] ssid Guest-WiFi
+[AC6005-WLAN-wlan-ssid-prof-ssid-guest] ssid Guest-WiFi      # WiFi 名称：Guest-WiFi
 [AC6005-WLAN-wlan-ssid-prof-ssid-guest] quit
 ```
 
 ---
 
 ## 四、 配置 VAP 业务模板与绑定
-
-VAP 模板用于将 **业务 VLAN、数据转发模式、SSID 模板与安全模板** 进行关联整合：
+> 💡 **原理解析**：`VAP（虚拟接入点）` 就是将 **业务 VLAN、数据转发模式、WiFi 名称（SSID）与 WiFi 密码（Security）** 强力粘合在一起的“业务打包盒”。
 
 ```huawei
-# 1. 技术部 VAP
-[AC6005-WLAN-wlan-view] vap-profile name vap-tech
-[AC6005-WLAN-wlan-vap-prof-vap-tech] forward-mode direct-forward
-[AC6005-WLAN-wlan-vap-prof-vap-tech] service-vlan vlan-id 10
-[AC6005-WLAN-wlan-vap-prof-vap-tech] ssid-profile ssid-tech
-[AC6005-WLAN-wlan-vap-prof-vap-tech] security-profile sec-tech
+# ==========================================
+# 1. 技术部 VAP 业务打包
+# ==========================================
+[AC6005-WLAN-wlan-view] vap-profile name vap-tech            # 创建技术部 VAP 模板
+[AC6005-WLAN-wlan-vap-prof-vap-tech] forward-mode direct-forward # 【核心】设置直接转发模式（上网数据不走 AC，交换机线速转发）
+[AC6005-WLAN-wlan-vap-prof-vap-tech] service-vlan vlan-id 10    # 关联业务 VLAN 10（连上这个 WiFi 自动划分进 VLAN 10 获取对应 IP）
+[AC6005-WLAN-wlan-vap-prof-vap-tech] ssid-profile ssid-tech     # 绑定广播名：Tech-WiFi
+[AC6005-WLAN-wlan-vap-prof-vap-tech] security-profile sec-tech  # 绑定密码：Tech@2026!
 [AC6005-WLAN-wlan-vap-prof-vap-tech] quit
 
-# 2. 市场部 VAP
+# ==========================================
+# 2. 市场部 VAP 业务打包
+# ==========================================
 [AC6005-WLAN-wlan-view] vap-profile name vap-market
 [AC6005-WLAN-wlan-vap-prof-vap-market] forward-mode direct-forward
-[AC6005-WLAN-wlan-vap-prof-vap-market] service-vlan vlan-id 20
+[AC6005-WLAN-wlan-vap-prof-vap-market] service-vlan vlan-id 20  # 关联业务 VLAN 20
 [AC6005-WLAN-wlan-vap-prof-vap-market] ssid-profile ssid-market
 [AC6005-WLAN-wlan-vap-prof-vap-market] security-profile sec-market
 [AC6005-WLAN-wlan-vap-prof-vap-market] quit
 
-# 3. 财务部 VAP
+# ==========================================
+# 3. 财务部 VAP 业务打包
+# ==========================================
 [AC6005-WLAN-wlan-view] vap-profile name vap-finance
 [AC6005-WLAN-wlan-vap-prof-vap-finance] forward-mode direct-forward
-[AC6005-WLAN-wlan-vap-prof-vap-finance] service-vlan vlan-id 30
+[AC6005-WLAN-wlan-vap-prof-vap-finance] service-vlan vlan-id 30 # 关联业务 VLAN 30
 [AC6005-WLAN-wlan-vap-prof-vap-finance] ssid-profile ssid-finance
 [AC6005-WLAN-wlan-vap-prof-vap-finance] security-profile sec-finance
 [AC6005-WLAN-wlan-vap-prof-vap-finance] quit
 
-# 4. 访客区 VAP
+# ==========================================
+# 4. 访客区 VAP 业务打包
+# ==========================================
 [AC6005-WLAN-wlan-view] vap-profile name vap-guest
 [AC6005-WLAN-wlan-vap-prof-vap-guest] forward-mode direct-forward
-[AC6005-WLAN-wlan-vap-prof-vap-guest] service-vlan vlan-id 100
+[AC6005-WLAN-wlan-vap-prof-vap-guest] service-vlan vlan-id 100  # 关联访客隔离 VLAN 100
 [AC6005-WLAN-wlan-vap-prof-vap-guest] ssid-profile ssid-guest
 [AC6005-WLAN-wlan-vap-prof-vap-guest] security-profile sec-guest
 [AC6005-WLAN-wlan-vap-prof-vap-guest] quit
@@ -132,23 +143,23 @@ VAP 模板用于将 **业务 VLAN、数据转发模式、SSID 模板与安全模
 
 ## 五、 配置 AP 组与业务下发
 
-创建 AP 组并为射频 radio 0 (2.4G) 和 radio 1 (5G) 绑定业务 VAP：
+创建 AP 组并为 2.4G/5G 射频天线（`radio all`）绑定刚才打包好的业务 VAP：
 
 ```huawei
-# 创建办公区 AP 组 (office-group)
-[AC6005-WLAN-wlan-view] ap-group name office-group
-[AC6005-WLAN-ap-group-office-group] vap-profile vap-tech wlan 1 radio all
-[AC6005-WLAN-ap-group-office-group] vap-profile vap-market wlan 2 radio all
-[AC6005-WLAN-ap-group-office-group] vap-profile vap-finance wlan 3 radio all
+# 1. 创建办公区 AP 组 (office-group)
+[AC6005-WLAN-wlan-view] ap-group name office-group          # 创建办公区 AP 分组
+[AC6005-WLAN-ap-group-office-group] vap-profile vap-tech wlan 1 radio all    # 开启 Tech-WiFi 信号 (全频段)
+[AC6005-WLAN-ap-group-office-group] vap-profile vap-market wlan 2 radio all  # 开启 Market-WiFi 信号 (全频段)
+[AC6005-WLAN-ap-group-office-group] vap-profile vap-finance wlan 3 radio all # 开启 Finance-WiFi 信号 (全频段)
 [AC6005-WLAN-ap-group-office-group] quit
 
-# 创建访客区 AP 组 (guest-group)
-[AC6005-WLAN-wlan-view] ap-group name guest-group
-[AC6005-WLAN-ap-group-guest-group] vap-profile vap-guest wlan 1 radio all
+# 2. 创建访客区 AP 组 (guest-group)
+[AC6005-WLAN-wlan-view] ap-group name guest-group           # 创建访客区 AP 分组
+[AC6005-WLAN-ap-group-guest-group] vap-profile vap-guest wlan 1 radio all   # 只发射 Guest-WiFi 访客信号
 [AC6005-WLAN-ap-group-guest-group] quit
 
-# 配置 AP 免认证自动上线模式 (便于实验模拟快速上线)
-[AC6005-WLAN-wlan-view] ap auth-mode no-auth
+# 3. 配置 AP 免认证自动上线模式 (实验环境推荐，免去录入 AP MAC 地址的繁琐操作)
+[AC6005-WLAN-wlan-view] ap auth-mode no-auth                # 【关键】开启免认证上线
 [AC6005-WLAN-wlan-view] quit
 ```
 
@@ -162,24 +173,24 @@ VAP 模板用于将 **业务 VLAN、数据转发模式、SSID 模板与安全模
    ```
    *预期效果*：AP1 与 AP2 的 `State` 显示为 **`nor`（Normal 正常）**。
 
-2. **在 eNSP 中将 AP 分配到对应组**（若 AP 上线在 default 组）：
+2. **在 eNSP 中将 AP 分配到对应组**（若 AP 自动上线在 default 默认组）：
    ```huawei
    [AC6005-WLAN] wlan
-   # 查看 AP 的 ID (如 0 和 1)
+   # 将 ID 为 0 的 AP1 划分进办公区组
    [AC6005-WLAN-wlan-view] ap-id 0
-   [AC6005-WLAN-ap-0] ap-name AP-Office-1
-   [AC6005-WLAN-ap-0] ap-group office-group
+   [AC6005-WLAN-ap-0] ap-name AP-Office-1                  # 重命名方便管理
+   [AC6005-WLAN-ap-0] ap-group office-group                # 划入办公组，自动发射员工 3 个 WiFi
    [AC6005-WLAN-ap-0] quit
 
+   # 将 ID 为 1 的 AP2 划分进访客区组
    [AC6005-WLAN-wlan-view] ap-id 1
-   [AC6005-WLAN-ap-1] ap-name AP-Guest-2
-   [AC6005-WLAN-ap-1] ap-group guest-group
+   [AC6005-WLAN-ap-1] ap-name AP-Guest-2                   # 重命名
+   [AC6005-WLAN-ap-1] ap-group guest-group                 # 划入访客组，只发射访客 WiFi
    [AC6005-WLAN-ap-1] quit
    ```
 
 3. **无线终端连接测试**：
-   - 在 eNSP 中拉取一台 **STA（笔记本）**，双击打开；
+   - 在 eNSP 中拉取一台 **STA（无线笔记本）**，双击打开；
    - 切换到“无线网络设置”，搜索 SSID，可以看到 `Tech-WiFi`、`Market-WiFi`、`Finance-WiFi` 和 `Guest-WiFi`；
    - 选择 `Tech-WiFi`，输入密码 `Tech@2026!`，点击连接；
    - 连上后通过 DHCP 成功获取 `192.168.10.x` 的 IP，并能 Ping 通网关 `192.168.10.1`！
-

@@ -22,11 +22,11 @@ flowchart LR
     VBox_Adapter <==> VM_PC
 ```
 
-### 1. 检查/创建 Host-Only 仅主机网卡
-1. 打开 **VirtualBox** $\rightarrow$ 点击菜单栏 **“管理” (File)** $\rightarrow$ **“主机网络管理器” (Host Network Manager)**（或快捷键 `Ctrl + H`）；
-2. 查看是否存在 `VirtualBox Host-Only Ethernet Adapter`：
-   - **IPv4 地址**：可设为 `192.168.40.200`，掩码 `255.255.255.0`（宿主机通信用）；
-   - **【极其重要】关闭 DHCP 服务器**：切换到 **“DHCP 服务器”** 选项卡，**务必取消勾选“启用服务器”**（避免 VirtualBox 抢先给虚拟机分发错误的 IP，导致 eNSP 交换机 DHCP 失效）。
+### 1. 检查 Host-Only 仅主机网卡
+1. 打开 **VirtualBox** $\rightarrow$ 点击菜单栏 **“管理” (File)** $\rightarrow$ **“主机网络管理器” (Host Network Manager)**（或全局工具）；
+2. 查看 `VirtualBox Host-Only Ethernet Adapter`：
+   - **IPv4 地址**：保持默认的 `192.168.56.1`（掩码 `255.255.255.0`）即可，无需强行修改；
+   - **【极其重要】关闭 DHCP 服务器**：切换到 **“DHCP 服务器”** 选项卡，**务必取消勾选“启用服务器”**（避免 VirtualBox 抢先给虚拟机分发错误的 IP，确保由 eNSP 核心交换机进行 DHCP 分发）。
 
 ---
 

@@ -39,65 +39,82 @@ sequenceDiagram
 
 ---
 
-## 二、 总部 AR2220 路由器 IPSec 配置
+## 二、 总部 AR2220 路由器 IPSec 配置与逐行注释
 
 ```huawei
-<AR2220-HQ-Gateway> system-view
+<AR2220-HQ-Gateway> system-view                             # 进入系统视图
 
-# 1. 定义感兴趣流 ACL 3000 (匹配进入 VPN 隧道的数据流)
-[AR2220-HQ-Gateway] acl number 3000
+# ==========================================
+# 1. 定义感兴趣流 ACL 3000 (告诉路由器哪些数据必须钻进加密隧道)
+# ==========================================
+[AR2220-HQ-Gateway] acl number 3000                         # 创建高级 ACL 3000
 [AR2220-HQ-Gateway-acl-adv-3000] description HQ-To-Branch-IPSec-Flow
+# 匹配从总部私网 (192.168.0.0/16) 发往北京分公司私网 (172.16.1.0/24) 的流量
 [AR2220-HQ-Gateway-acl-adv-3000] rule 5 permit ip source 192.168.0.0 0.0.255.255 destination 172.16.1.0 0.0.0.255
 [AR2220-HQ-Gateway-acl-adv-3000] quit
 
-# 2. 配置 IKE 提议 (Phase 1 参数)
-[AR2220-HQ-Gateway] ike proposal 1
-[AR2220-HQ-Gateway-ike-proposal-1] encryption-algorithm aes-256
-[AR2220-HQ-Gateway-ike-proposal-1] authentication-algorithm sha2-256
-[AR2220-HQ-Gateway-ike-proposal-1] dh group2
+# ==========================================
+# 2. 配置 IKE 安全提议 (阶段一协商参数)
+# ==========================================
+[AR2220-HQ-Gateway] ike proposal 1                          # 创建编号为 1 的 IKE 提议
+[AR2220-HQ-Gateway-ike-proposal-1] encryption-algorithm aes-256 # 采用 AES-256 高强度对称加密
+[AR2220-HQ-Gateway-ike-proposal-1] authentication-algorithm sha2-256 # 采用 SHA2-256 哈希完整性校验
+[AR2220-HQ-Gateway-ike-proposal-1] dh group2                # 采用 Diffie-Hellman Group 2 密钥交换算法 (1024-bit)
 [AR2220-HQ-Gateway-ike-proposal-1] quit
 
-# 3. 配置 IKE 对等体 (Peer)
-[AR2220-HQ-Gateway] ike peer peer-branch v1
-[AR2220-HQ-Gateway-ike-peer-peer-branch] ike-proposal 1
-[AR2220-HQ-Gateway-ike-peer-peer-branch] remote-address 200.1.2.2
-[AR2220-HQ-Gateway-ike-peer-peer-branch] pre-shared-key cipher Huawei@Vpn2026!
+# ==========================================
+# 3. 配置 IKE 对等体 (定义谁是对端)
+# ==========================================
+[AR2220-HQ-Gateway] ike peer peer-branch v1                 # 创建名为 peer-branch 的对等体，使用 IKEv1 协议
+[AR2220-HQ-Gateway-ike-peer-peer-branch] ike-proposal 1     # 引用刚才创建的 IKE 提议 1
+[AR2220-HQ-Gateway-ike-peer-peer-branch] remote-address 200.1.2.2 # 【对端公网 IP】填入北京分公司的 WAN 口 IP
+[AR2220-HQ-Gateway-ike-peer-peer-branch] pre-shared-key cipher Huawei@Vpn2026! # 配置两端约定的通信暗号（预共享密码）
 [AR2220-HQ-Gateway-ike-peer-peer-branch] quit
 
-# 4. 配置 IPSec 提议 (Phase 2 参数)
-[AR2220-HQ-Gateway] ipsec proposal prop-hq
-[AR2220-HQ-Gateway-ipsec-proposal-prop-hq] transform esp
-[AR2220-HQ-Gateway-ipsec-proposal-prop-hq] encapsulation-mode tunnel
-[AR2220-HQ-Gateway-ipsec-proposal-prop-hq] esp encryption-algorithm aes-256
-[AR2220-HQ-Gateway-ipsec-proposal-prop-hq] esp authentication-algorithm sha2-256
+# ==========================================
+# 4. 配置 IPSec 提议 (阶段二数据加密参数)
+# ==========================================
+[AR2220-HQ-Gateway] ipsec proposal prop-hq                  # 创建名为 prop-hq 的 IPSec 提议
+[AR2220-HQ-Gateway-ipsec-proposal-prop-hq] transform esp    # 采用 ESP 安全载荷封装协议 (同时支持加密与防篡改)
+[AR2220-HQ-Gateway-ipsec-proposal-prop-hq] encapsulation-mode tunnel # 隧道模式 (对整个原始 IP 报文进行全封装)
+[AR2220-HQ-Gateway-ipsec-proposal-prop-hq] esp encryption-algorithm aes-256 # 数据内容使用 AES-256 算法加密
+[AR2220-HQ-Gateway-ipsec-proposal-prop-hq] esp authentication-algorithm sha2-256 # 数据完整性使用 SHA2-256 校验
 [AR2220-HQ-Gateway-ipsec-proposal-prop-hq] quit
 
-# 5. 创建并绑定 IPSec 策略 (Policy)
-[AR2220-HQ-Gateway] ipsec policy policy-hq 10 isakmp
-[AR2220-HQ-Gateway-ipsec-policy-isakmp-policy-hq-10] security acl 3000
-[AR2220-HQ-Gateway-ipsec-policy-isakmp-policy-hq-10] ike-peer peer-branch
-[AR2220-HQ-Gateway-ipsec-policy-isakmp-policy-hq-10] proposal prop-hq
+# ==========================================
+# 5. 创建并绑定 IPSec 策略 (将上面所有零件组装起来)
+# ==========================================
+[AR2220-HQ-Gateway] ipsec policy policy-hq 10 isakmp        # 创建名为 policy-hq 的策略，序列号 10，协商方式为 isakmp 自动协商
+[AR2220-HQ-Gateway-ipsec-policy-isakmp-policy-hq-10] security acl 3000 # 绑定感兴趣流 ACL 3000
+[AR2220-HQ-Gateway-ipsec-policy-isakmp-policy-hq-10] ike-peer peer-branch # 绑定对端 peer-branch
+[AR2220-HQ-Gateway-ipsec-policy-isakmp-policy-hq-10] proposal prop-hq # 绑定 IPSec 提议 prop-hq
 [AR2220-HQ-Gateway-ipsec-policy-isakmp-policy-hq-10] quit
 
-# 6. 在 WAN 出口应用 IPSec 策略
+# ==========================================
+# 6. 在 WAN 出口物理接口应用 IPSec 策略
+# ==========================================
 [AR2220-HQ-Gateway] interface GigabitEthernet 0/0/0
-[AR2220-HQ-Gateway-GigabitEthernet0/0/0] ipsec policy policy-hq
+[AR2220-HQ-Gateway-GigabitEthernet0/0/0] ipsec policy policy-hq # 在出外网的物理接口挂载 IPSec 策略
 [AR2220-HQ-Gateway-GigabitEthernet0/0/0] quit
 
+# ==========================================
 # 7. 配置去往分公司的静态触发路由
+# ==========================================
+# 告诉路由器：去往 172.16.1.0/24 从 GE0/0/0 出口扔给公网网关 200.1.1.1，从而命中接口策略触发 VPN 建立
 [AR2220-HQ-Gateway] ip route-static 172.16.1.0 255.255.255.0 GigabitEthernet 0/0/0 200.1.1.1
 ```
 
 ---
 
-## 三、 分部 AR1220 路由器 IPSec 配置
+## 三、 分部 AR1220 路由器 IPSec 配置与逐行注释
 
 ```huawei
-<AR1220-Branch> system-view
+<AR1220-Branch> system-view                                 # 进入系统视图
 
 # 1. 定义分部感兴趣流 ACL 3000 (镜像对称)
 [AR1220-Branch] acl number 3000
 [AR1220-Branch-acl-adv-3000] description Branch-To-HQ-IPSec-Flow
+# 源为分部私网 (172.16.1.0/24)，目的为总部私网 (192.168.0.0/16)
 [AR1220-Branch-acl-adv-3000] rule 5 permit ip source 172.16.1.0 0.0.0.255 destination 192.168.0.0 0.0.255.255
 [AR1220-Branch-acl-adv-3000] quit
 
@@ -111,8 +128,8 @@ sequenceDiagram
 # 3. 配置 IKE 对等体 (指向总部公网 IP)
 [AR1220-Branch] ike peer peer-hq v1
 [AR1220-Branch-ike-peer-peer-hq] ike-proposal 1
-[AR1220-Branch-ike-peer-peer-hq] remote-address 200.1.1.2
-[AR1220-Branch-ike-peer-peer-hq] pre-shared-key cipher Huawei@Vpn2026!
+[AR1220-Branch-ike-peer-peer-hq] remote-address 200.1.1.2     # 【对端公网 IP】填入总部 WAN 口公网 IP
+[AR1220-Branch-ike-peer-peer-hq] pre-shared-key cipher Huawei@Vpn2026! # 必须与总部完全相同的密码
 [AR1220-Branch-ike-peer-peer-hq] quit
 
 # 4. 配置 IPSec 提议
@@ -130,7 +147,7 @@ sequenceDiagram
 [AR1220-Branch-ipsec-policy-isakmp-policy-branch-10] proposal prop-branch
 [AR1220-Branch-ipsec-policy-isakmp-policy-branch-10] quit
 
-# 6. 在 WAN 出口应用 IPSec 策略
+# 6. 在分部 WAN 出口物理接口应用 IPSec 策略
 [AR1220-Branch] interface GigabitEthernet 0/0/0
 [AR1220-Branch-GigabitEthernet0/0/0] ipsec policy policy-branch
 [AR1220-Branch-GigabitEthernet0/0/0] quit
@@ -154,7 +171,7 @@ ping 192.168.40.10
 
 ### 2. 在路由器上查看 IKE SA（阶段一）状态
 ```huawei
-display ike sa
+display ike sa                                              # 查看 IKE 阶段一控制通道状态
 ```
 *预期效果*：
 ```text
@@ -171,9 +188,8 @@ IKE SA information :
 
 ### 3. 查看 IPSec SA（阶段二）加密隧道状态
 ```huawei
-display ipsec sa
+display ipsec sa                                            # 查看阶段二数据加密隧道与收发包统计
 ```
 *预期效果*：
 - 看到 `inbound esp sas` 与 `outbound esp sas` 正常生成 SPI 编号；
-- 看到 `encapsulated packets` 与 `decapsulated packets` 随着 Ping 数据包递增，证明数据已 100% 经过 ESP 加密传输！
-
+- 看到 `encapsulated packets`（加密发包）与 `decapsulated packets`（解密收包）随着 Ping 数据包递增，证明数据已 100% 经过 ESP 加密传输！

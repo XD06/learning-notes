@@ -96,9 +96,12 @@ flowchart TD
 
 | 链路类型 | 端口模式 | 所在设备与接口 | 允许通过的 VLAN | 默认 PVID | 规范说明 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **核心 $\leftrightarrow$ 接入1** | `Trunk` | S5700 `GE0/0/2` $\leftrightarrow$ LSW1 `Eth0/0/24` | VLAN 10, 999 | 1 | 承载技术部业务与管理流量 |
-| **核心 $\leftrightarrow$ 接入2** | `Trunk` | S5700 `GE0/0/3` $\leftrightarrow$ LSW2 `Eth0/0/24` | VLAN 20, 30, 999 | 1 | 承载市场、财务与管理流量 |
+| **核心 $\leftrightarrow$ 接入1** | `Trunk` | S5700 `GE0/0/2` $\leftrightarrow$ LSW1 `GigabitEthernet 0/0/1` | VLAN 10, 999 | 1 | 承载技术部业务与管理流量 (千兆上行) |
+| **核心 $\leftrightarrow$ 接入2** | `Trunk` | S5700 `GE0/0/3` $\leftrightarrow$ LSW2 `GigabitEthernet 0/0/1` | VLAN 20, 30, 999 | 1 | 承载市场、财务与管理流量 (千兆上行) |
 | **核心 $\leftrightarrow$ AC** | `Trunk` | S5700 `GE0/0/4` $\leftrightarrow$ AC6005 `GE0/0/1` | VLAN 10,20,30,99,100 | 1 | 承载所有无线业务与管理隧道 |
 | **核心 $\leftrightarrow$ AP1/AP2**| `Trunk` | S5700 `GE0/0/5, 6` $\leftrightarrow$ AP `GE0/0/1` | VLAN 10,20,30,99,100 | **99** | **PVID设为99**，AP免标签获取管理IP |
 | **核心 $\leftrightarrow$ Cloud**| `Access` | S5700 `GE0/0/10` $\leftrightarrow$ Cloud 网卡 | **VLAN 40** | 40 | 直连 Windows Server 域控虚拟机 |
+| **技术部有线接入** | `Access` | LSW1 `Eth0/0/1 ~ 10` $\leftrightarrow$ 技术部PC | **VLAN 10** | 10 | 技术部工位终端 (获取 192.168.10.x) |
+| **市场部有线接入** | `Access` | LSW2 `Eth0/0/1 ~ 10` $\leftrightarrow$ 市场部PC | **VLAN 20** | 20 | 市场部工位终端 (获取 192.168.20.x) |
+| **财务部有线接入** | `Access` | LSW2 `Eth0/0/11 ~ 20` $\leftrightarrow$ 财务部PC | **VLAN 30** | 30 | 财务部工位终端 (获取 192.168.30.x) |
 | **分部内网接入** | `Access` | AR1220 `GE0/0/1` $\leftrightarrow$ PC-Branch | - (路由直连) | - | 分公司办公电脑网关接口 |

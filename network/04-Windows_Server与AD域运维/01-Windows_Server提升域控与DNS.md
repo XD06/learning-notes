@@ -16,6 +16,7 @@
 ### 方法二：PowerShell 一键极速安装（企业运维标配）
 以管理员身份打开 PowerShell，执行以下命令：
 ```powershell
+# 批量安装 AD 域服务角色、DNS 服务角色以及 AD 图形化与命令行管理工具包，并在安装完成后自动重启
 Install-WindowsFeature -Name AD-Domain-Services, DNS, RSAT-AD-Tools -IncludeManagementTools -Restart
 ```
 
@@ -84,22 +85,15 @@ AD 域严重依赖 DNS 进行定位服务（如定位 Kerberos、LDAP 等 SRV �
 
 在 Windows Server 上打开 CMD 命令行进行验证：
 
-1. **测试内部域名解析**：
-   ```cmd
-   nslookup dc-server01.corp.local
-   nslookup file.corp.local
-   ```
-   *预期结果*：正确返回地址 `192.168.40.10`。
+```cmd
+# 1. 测试内部域名解析（验证域控与文件共享别名解析是否准确）
+nslookup dc-server01.corp.local
+nslookup file.corp.local
 
-2. **测试公网转发解析**：
-   ```cmd
-   nslookup www.baidu.com
-   ```
-   *预期结果*：通过转发器成功返回百度公网 IP。
+# 2. 测试公网转发解析（验证域控能否代替内网 PC 向上级公共 DNS 转发查询外网）
+nslookup www.baidu.com
 
-3. **运行微软官方域控诊断工具（DCDiag）**：
-   ```cmd
-   dcdiag /test:dns
-   ```
-   *预期结果*：所有核心测试项均显示为 **`Passed` (通过)**。
-
+# 3. 运行微软官方域控诊断工具（DCDiag 专门检测 DNS 健康度）
+dcdiag /test:dns
+```
+*预期结果*：所有核心测试项均显示为 **`Passed` (通过)**。
