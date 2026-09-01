@@ -81,27 +81,27 @@ S5700 作为总部内部集中化的 DHCP Server，为技术部、市场部、�
 
 ```huawei
 [S5700-CoreSW] interface Vlanif 10
-[S5700-CoreSW-Vlanif10] dhcp select global                      # 技术部启用全局 DHCP 模式
+[S5700-CoreSW-Vlanif10] dhcp select global                      # 技术部启用全局 DHCP 模式 (下发 192.168.10.x)
 [S5700-CoreSW-Vlanif10] quit
 
 [S5700-CoreSW] interface Vlanif 20
-[S5700-CoreSW-Vlanif20] dhcp select global                      # 市场部启用全局 DHCP 模式
+[S5700-CoreSW-Vlanif20] dhcp select global                      # 市场部启用全局 DHCP 模式 (下发 192.168.20.x)
 [S5700-CoreSW-Vlanif20] quit
 
 [S5700-CoreSW] interface Vlanif 30
-[S5700-CoreSW-Vlanif30] dhcp select global                      # 财务部启用全局 DHCP 模式
+[S5700-CoreSW-Vlanif30] dhcp select global                      # 财务部启用全局 DHCP 模式 (下发 192.168.30.x)
 [S5700-CoreSW-Vlanif30] quit
 
 [S5700-CoreSW] interface Vlanif 99
-[S5700-CoreSW-Vlanif99] dhcp select global                      # 无线 AP 管理段启用全局 DHCP 模式
+[S5700-CoreSW-Vlanif99] dhcp select global                      # 无线 AP 管理段启用全局 DHCP 模式 (下发 192.168.99.x)
 [S5700-CoreSW-Vlanif99] quit
 
 [S5700-CoreSW] interface Vlanif 100
-[S5700-CoreSW-Vlanif100] dhcp select global                     # 访客 WiFi 启用全局 DHCP 模式
+[S5700-CoreSW-Vlanif100] dhcp select global                     # 访客 WiFi 启用全局 DHCP 模式 (下发 192.168.100.x)
 [S5700-CoreSW-Vlanif100] quit
 ```
 
-*(注意：服务器区 `Vlanif 40` 绝不开设 DHCP，Windows Server 采用静态手工配置 `192.168.40.10`)*。
+*(注意：服务器区 `Vlanif 40` 严格禁用 DHCP，采用静态手动配置 `192.168.40.10` 域控与 `192.168.40.20` 业务服务器；技术部 Win10 测试虚拟机通过独立的 `Cloud2` 桥接接入 LSW1 接入交换机，由 `Pool_Tech` 自动分配 `192.168.10.x`)*。
 
 ---
 

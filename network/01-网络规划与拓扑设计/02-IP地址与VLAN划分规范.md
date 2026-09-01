@@ -26,7 +26,7 @@
 | **总部** | **VLAN 10** | `VLAN_Tech` | `192.168.10.0/24` | `255.255.255.0` | `192.168.10.1` | `.11 ~ .254` | `192.168.40.10` | **技术部**：访问外网、服务器区、管理区、分部 |
 | **总部** | **VLAN 20** | `VLAN_Market` | `192.168.20.0/24` | `255.255.255.0` | `192.168.20.1` | `.11 ~ .254` | `192.168.40.10` | **市场部**：访问外网、域控与公共文件共享、分部 |
 | **总部** | **VLAN 30** | `VLAN_Finance`| `192.168.30.0/24` | `255.255.255.0` | `192.168.30.1` | `.11 ~ .254` | `192.168.40.10` | **财务部**：严格隔离，禁止外部与分部直连 |
-| **总部** | **VLAN 40** | `VLAN_Server` | `192.168.40.0/24` | `255.255.255.0` | `192.168.40.1` | **禁用 DHCP** (静态) | `127.0.0.1` | **服务器与AD域控区**：Windows Server（`.10`） |
+| **总部** | **VLAN 40** | `VLAN_Server` | `192.168.40.0/24` | `255.255.255.0` | `192.168.40.1` | **禁用 DHCP** (纯静态) | `192.168.40.10` / `192.168.40.20` | **服务器与业务区**：<br>• 静态：域控 (`.10`)、Server1 (`.20`) |
 | **总部** | **VLAN 99** | `VLAN_AP_Mgmt`| `192.168.99.0/24` | `255.255.255.0` | `192.168.99.1` | `.11 ~ .254` | `223.5.5.5` | **AP 管理 VLAN**：用于 AP 获取 IP 并与 AC 建立隧道 |
 | **总部** | **VLAN 100**| `VLAN_Guest` | `192.168.100.0/24`| `255.255.255.0` | `192.168.100.1`| `.11 ~ .254` | `223.5.5.5` | **访客区**：强制隔离，仅允许上网，严禁访问内网及分部 |
 | **总部** | **VLAN 900**| `VLAN_FW_SW` | `10.0.1.0/30`     | `255.255.255.252`| - (点对点)     | 无 | - | **核心交换机 $\leftrightarrow$ 防火墙** 三层互联通道 |
@@ -72,14 +72,12 @@ flowchart TD
 
     subgraph 总部 [企业总部 HQ]
         DC_DNS["【Windows Server AD DNS】\nIP: 192.168.40.10\n托管区域: corp.local"]
+        Server_DNS["【Server1 业务 DNS】\nIP: 192.168.40.20"]
         PublicDNS["【公共 DNS】\n阿里 223.5.5.5"]
     end
 
     PC_BR -->|1. 经 IPSec VPN 发起 DNS 查询| DC_DNS
     DC_DNS -->|2a. 解析内部域: *.corp.local| PC_BR
-    DC_DNS -->|2b. 外部公网域名转发| PublicDNS
-    PublicDNS -->|3. 返回解析结果| DC_DNS
-    DC_DNS -->|4. 返回给分公司终端| PC_BR
 ```
 
 ### 内部常用 A 记录预设：
@@ -88,6 +86,9 @@ flowchart TD
 | `dc.corp.local` | `192.168.40.10` | 域控制器主机记录 |
 | `corp.local` | `192.168.40.10` | 根域主控解析 |
 | `file.corp.local` | `192.168.40.10` | 企业文件服务器 / 共享入口 |
+| `oa.corp.local` | `192.168.40.20` | 企业 OA 协同办公门户 (Server1) |
+| `www.corp.local` | `192.168.40.20` | 企业内部综合 Web 门户 (Server1) |
+| `ftp.corp.local` | `192.168.40.20` | 企业软件库分发 FTP 服务 (Server1) |
 | `branch-gw.corp.local` | `172.16.1.1` | 分公司网关便捷别名 |
 
 ---
@@ -98,10 +99,12 @@ flowchart TD
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **核心 $\leftrightarrow$ 接入1** | `Trunk` | S5700 `GE0/0/2` $\leftrightarrow$ LSW1 `GigabitEthernet 0/0/1` | VLAN 10, 999 | 1 | 承载技术部业务与管理流量 (千兆上行) |
 | **核心 $\leftrightarrow$ 接入2** | `Trunk` | S5700 `GE0/0/3` $\leftrightarrow$ LSW2 `GigabitEthernet 0/0/1` | VLAN 20, 30, 999 | 1 | 承载市场、财务与管理流量 (千兆上行) |
-| **核心 $\leftrightarrow$ AC** | `Trunk` | S5700 `GE0/0/4` $\leftrightarrow$ AC6005 `GE0/0/1` | VLAN 10,20,30,99,100 | 1 | 承载所有无线业务与管理隧道 |
-| **核心 $\leftrightarrow$ AP1/AP2**| `Trunk` | S5700 `GE0/0/5, 6` $\leftrightarrow$ AP `GE0/0/1` | VLAN 10,20,30,99,100 | **99** | **PVID设为99**，AP免标签获取管理IP |
-| **核心 $\leftrightarrow$ Cloud**| `Access` | S5700 `GE0/0/10` $\leftrightarrow$ Cloud 网卡 | **VLAN 40** | 40 | 直连 Windows Server 域控虚拟机 |
-| **技术部有线接入** | `Access` | LSW1 `Eth0/0/1 ~ 10` $\leftrightarrow$ 技术部PC | **VLAN 10** | 10 | 技术部工位终端 (获取 192.168.10.x) |
-| **市场部有线接入** | `Access` | LSW2 `Eth0/0/1 ~ 10` $\leftrightarrow$ 市场部PC | **VLAN 20** | 20 | 市场部工位终端 (获取 192.168.20.x) |
-| **财务部有线接入** | `Access` | LSW2 `Eth0/0/11 ~ 20` $\leftrightarrow$ 财务部PC | **VLAN 30** | 30 | 财务部工位终端 (获取 192.168.30.x) |
-| **分部内网接入** | `Access` | AR1220 `GE0/0/1` $\leftrightarrow$ PC-Branch | - (路由直连) | - | 分公司办公电脑网关接口 |
+| **核心 $\leftrightarrow$ AC 控制器** | `Trunk` | S5700 `GE0/0/4` $\leftrightarrow$ AC6005 `GigabitEthernet 0/0/1` | VLAN 10, 20, 30, 99, 100 | 1 | 旁挂 AC 集中管理与业务穿透 |
+| **核心 $\leftrightarrow$ AP1 (办公)**| `Trunk` | S5700 `GE0/0/5` $\leftrightarrow$ AP1 `GigabitEthernet 0/0/1` | 业务 VLAN + VLAN 99 | 99 | AP2050DN 办公区多 SSID 广播 |
+| **核心 $\leftrightarrow$ AP2 (访客)**| `Trunk` | S5700 `GE0/0/6` $\leftrightarrow$ AP2 `GigabitEthernet 0/0/1` | 业务 VLAN + VLAN 99 | 99 | AP2050DN 访客区 SSID 广播 |
+| **核心 $\leftrightarrow$ 域控服务器**| `Access` | S5700 `GE0/0/10` $\leftrightarrow$ Cloud `Port 1` | VLAN 40 | 40 | 接入 Windows Server 域控 (`192.168.40.10`) |
+| **核心 $\leftrightarrow$ 业务服务器**| `Access` | S5700 `GE0/0/11` $\leftrightarrow$ Server1 `Ethernet 0/0/1` | VLAN 40 | 40 | 接入综合业务服务器 (`192.168.40.20`) |
+| **接入1 $\leftrightarrow$ 技术部PC** | `Access` | LSW1 `Ethernet 0/0/1` $\leftrightarrow$ PC1 `Ethernet 0/0/1` | VLAN 10 | 10 | 技术部工位 PC (`192.168.10.254`) |
+| **接入1 $\leftrightarrow$ 客户端1** | `Access` | LSW1 `Ethernet 0/0/2` $\leftrightarrow$ Client1 `Ethernet 0/0/1` | VLAN 10 | 10 | 技术部 HTTP/FTP 测试客户端 (`192.168.10.253`) |
+| **接入2 $\leftrightarrow$ 市场部PC** | `Access` | LSW2 `Ethernet 0/0/1` $\leftrightarrow$ PC2 `Ethernet 0/0/1` | VLAN 20 | 20 | 市场部工位 PC (`192.168.20.254`) |
+| **接入2 $\leftrightarrow$ 财务部PC** | `Access` | LSW2 `Ethernet 0/0/11` $\leftrightarrow$ PC3 `Ethernet 0/0/1` | VLAN 30 | 30 | 财务部工位 PC (`192.168.30.254`) |
