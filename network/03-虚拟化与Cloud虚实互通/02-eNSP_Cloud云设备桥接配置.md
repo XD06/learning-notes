@@ -10,28 +10,30 @@ Cloud 是 eNSP 模拟器中连接“虚拟仿真设备”与“宿主机真实�
 
 ```mermaid
 flowchart LR
-    subgraph eNSP [eNSP 华为虚拟拓扑]
+    subgraph eNSP [eNSP 华为企业拓扑]
         CoreSW["S5700 核心交换机\nGE 0/0/10 (Access VLAN 40)"]
-        Cloud_P1["Cloud 内部端口 (Port 1)\nUDP 模式"]
-        CoreSW --- Cloud_P1
+        LSW1["LSW1 技术部接入交换机\nEth 0/0/3 (Access VLAN 10)"]
     end
 
-    subgraph Bridge [Cloud 内部映射网桥]
-        Cloud_Map["【双向映射通道】\nPort 1 <===> Port 2"]
-        Cloud_P1 --- Cloud_Map
+    subgraph Bridge [eNSP Cloud 双网桥通道]
+        Cloud1["【Cloud 1】\n端口 1(UDP) <===> 端口 2(Adapter 1)"]
+        Cloud2["【Cloud 2】\n端口 1(UDP) <===> 端口 2(Adapter 2)"]
     end
 
-    subgraph Host [VirtualBox 虚拟化层]
-        Cloud_P2["Cloud 外部端口 (Port 2)\n绑定 Host-Only 网卡"]
-        VBox_NIC["VirtualBox Host-Only Ethernet Adapter"]
-        VM_DC["Windows Server 域控 (192.168.40.10)"]
-        VM_Client["Win10 测试客户端"]
-        
-        Cloud_Map --- Cloud_P2
-        Cloud_P2 --- VBox_NIC
-        VBox_NIC --- VM_DC
-        VBox_NIC --- VM_Client
+    subgraph Host [VirtualBox 虚拟化平台]
+        VBox_NIC1["VirtualBox Host-Only Adapter #1"]
+        VBox_NIC2["VirtualBox Host-Only Adapter #2"]
+        VM_DC["Windows Server 域控\n(静态: 192.168.40.10)"]
+        VM_Client["Win10 技术部客户端 (PC-Tech01)\n(DHCP 动态获取: 192.168.10.x)"]
     end
+
+    CoreSW --- Cloud1
+    Cloud1 --- VBox_NIC1
+    VBox_NIC1 --- VM_DC
+
+    LSW1 --- Cloud2
+    Cloud2 --- VBox_NIC2
+    VBox_NIC2 --- VM_Client
 ```
 
 ---
@@ -117,13 +119,26 @@ ping 192.168.40.10
 ```
 *预期结果*：稳定返回 `Reply from 192.168.40.10: bytes=32 time=...`（证明员工办公机直连域控无任何阻碍，为后续 AD 加域奠定坚实基础！）。
 
+### 验证 6：Win10 客户端虚拟机（PC-Tech01）通过 DHCP 自动获取技术部 IP
+在 Win10 虚拟机（`PC-Tech01`）命令行中运行：
+```cmd
+ipconfig /renew
+ipconfig /all
+```
+*预期结果*：
+- **IPv4 地址**：成功从 S5700 核心交换机 `Pool_Tech` 获取到 **`192.168.10.x`**（如 `192.168.10.252`）；
+- **默认网关**：自动获取到 **`192.168.10.1`**；
+- **首选 DNS 服务器**：自动指向域控 **`192.168.40.10`**；
+- `ping 192.168.10.1`（网关）、`ping 192.168.40.10`（域控）全部秒通！
+
 ---
 
 ## 四、 虚实互通排错指南（FAQ）
 
 | 故障现象 | 根因分析 | 解决步骤 |
 | :--- | :--- | :--- |
-| **虚拟机 Ping 不通 `192.168.40.1`** | 1. Cloud 未选择“双向通道”<br>2. Cloud 绑定的虚拟网卡非 VirtualBox 正在使用的网卡<br>3. S5700 `GE0/0/10` 未划入 `VLAN 40` | 1. 检查 Cloud 端口映射确认有 `1 <===> 2`<br>2. 在 VirtualBox 确认虚拟机连接的是哪块网卡（如 Adapter #2）并在 Cloud 重新绑定<br>3. 在 S5700 执行 `display port vlan GE0/0/10` 确认 PVID 为 40 |
-| **虚拟机 Ping 网关通，但 PC Ping 虚拟机不通** | Windows Server 自带防火墙拦截了 ICMP 回显请求 | 在 Windows Server 打开高级防火墙，启用“文件和打印机共享(回显请求 - ICMPv4-In)”规则，或临时关闭防火墙 |
+| **虚拟机 Ping 不通网关** | 1. Cloud 未选择“双向通道”<br>2. Cloud 绑定的虚拟网卡非 VirtualBox 对应虚拟机所选网卡<br>3. 交换机物理端口未划入正确 VLAN | 1. 检查 Cloud 端口映射确认有 `1 <===> 2`<br>2. 在 VirtualBox 确认虚拟机连接的是哪块网卡并在 Cloud 重新绑定<br>3. 在交换机执行 `display port vlan` 确认 PVID 正确 |
+| **Win10 客户端无法获取 `192.168.10.x`** | 1. Win10 与域控共用了同一块网卡接在 VLAN 40 上；<br>2. Cloud2 未连线至 LSW1 的 VLAN 10 端口。 | 1. 为 Win10 分配独立的 Host-Only Adapter #2；<br>2. 将 Cloud2 连线插在 LSW1 的 `Eth0/0/3`（VLAN 10）上。 |
+| **虚拟机 Ping 网关通，但 PC Ping 虚拟机不通** | Windows Server / Win10 自带防火墙拦截了跨网段 ICMP 回显请求 | 在虚拟机打开高级防火墙，启用“文件和打印机共享(回显请求 - ICMPv4-In)”规则，或运行 `netsh advfirewall firewall add rule name="Allow-ICMP" protocol=icmpv4:any,any dir=in action=allow` |
 | **虚拟机自动获取到了 `192.168.56.x` 的错误 IP** | VirtualBox 主机网络管理器中未关闭自带的 DHCP 服务 | 打开 VirtualBox“主机网络管理器”，切换到 DHCP 服务器选项卡，取消勾选“启用服务器” |
 

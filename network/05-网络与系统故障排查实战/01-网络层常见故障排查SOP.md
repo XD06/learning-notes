@@ -156,3 +156,25 @@ flowchart TD
 3. **解决办法**：
    - 在安全策略中精准补充服务端口（如放行 `DNS (53)`、`Kerberos (88)`、`SMB (445)` 等）。
 
+---
+
+## 案例六：跨网段能 Ping 通网关但 Ping 不通 Windows Server（主机状态防火墙 ICMP 拦截排查）
+
+### 1. 故障现象
+- 客户端（如技术部 `192.168.10.254`）Ping 核心交换机网关 `192.168.40.1` 正常（0% 丢包）；
+- Windows Server 虚拟机主动 Ping 技术部客户端能收到回包；
+- **但技术部客户端主动 Ping Windows Server（`192.168.40.10`）全部超时（Request timeout）**！
+
+### 2. 根因分析
+- **Windows Defender 防火墙状态检测特性**：
+  - Windows 出站（Outbound）默认全部允许并动态维护会话表，因此虚拟机主动发起的请求可以正常收回包；
+  - 但 Windows 入站规则默认对来自**非本地子网（跨 VLAN `192.168.10.x`）**的主动 ICMP Echo Request 探测执行**静默丢弃（Drop）**。
+
+### 3. 标准排查与解决 SOP
+1. **排查网关与二三层链路**：确认客户端能 Ping 通 `192.168.40.1`（排除交换机 VLAN 与路由故障）；
+2. **在 Windows Server 域控上放行 ICMP 入站**：
+   ```cmd
+   netsh advfirewall firewall add rule name="Allow-ICMPv4-Ping" protocol=icmpv4:any,any dir=in action=allow
+   ```
+3. **验证效果**：在客户端重新执行 `ping 192.168.40.10`，稳定返回 `TTL=128`。
+

@@ -14,17 +14,18 @@ flowchart TB
         CoreSW["【三层核心交换机 S5700】\n全网网关 (Vlanif 10/20/30/40/100)\nVLAN间线速路由 / DHCP Server"]
         
         subgraph 接入层与无线区 ["接入与无线覆盖 (Access & WLAN)"]
-            CoreSW <--> LSW1["S3700 接入交换 1\n技术部 VLAN 10"]
-            CoreSW <--> LSW2["S3700 接入交换 2\n市场/财务 VLAN 20/30"]
+            CoreSW <--> LSW1["S3700 接入交换 1\n技术部 PC1 + Client1"]
+            CoreSW <--> LSW2["S3700 接入交换 2\n市场部 PC2 + 财务部 PC3"]
             CoreSW <--> AC["AC6005 控制器\n(旁挂核心交换)"]
-            AC <--> AP1["AP6050DN (办公区AP)\nSSID: Tech / Market / Finance"]
-            AC <--> AP2["AP6050DN (访客区AP)\nSSID: Guest"]
+            AC <--> AP1["AP2050DN (办公区AP)\nSSID: Tech / Market / Finance"]
+            AC <--> AP2["AP2050DN (访客区AP)\nSSID: Guest"]
         end
 
-        subgraph 虚实互通与系统服务区 ["虚拟化服务器区 (Virtualization & AD Domain)"]
+        subgraph 虚实互通与系统服务区 ["系统服务与业务区 (Server Farm & AD Domain)"]
+            CoreSW <--> Server1["【Server1 业务服务器】\nIP: 192.168.40.20\nHTTP内网门户 / DNS / FTP软件库"]
             CoreSW <--> Cloud["【eNSP Cloud 云设备】\n绑定 Host-Only 虚拟网卡 (VLAN 40)"]
-            Cloud <--> DC["【Windows Server 2019/2022】\nAD 域控 (DC) / DNS / 文件共享\nIP: 192.168.40.10"]
-            Cloud <--> Client1["Win10/11 域客户端 1 (技术部)"]
+            Cloud <--> DC["【Windows Server 2019/2022】\nAD 域控 (DC) / 全局 DNS / 文件共享\nIP: 192.168.40.10"]
+            LSW1 <--> Client1["【Client1 测试客户端】\nIP: 192.168.10.253 (HTTP/FTP测试)"]
         end
 
         AR_HQ <--> FW_HQ <--> CoreSW
