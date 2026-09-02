@@ -45,34 +45,8 @@
                 <interface sztype="Ethernet" interfacename="Ethernet" count="8" />
             </slot>
         </dev>
-        <dev id="66DFCBAE-9E8B-45fe-A507-8189BAA6B093" name="Server1" poe="0" model="Server" settings="-domain 0 -eth 54-89-98-66-74-70 -ipaddr 192.168.40.20 -ipmask 255.255.255.0 -gateway 192.168.40.1 -ipv6addr 2000::2 -ipv6gateway 2000::1 -prefixlen 64 -ipv4dns 192.168.40.20 -ipv6dns 3000::1 -dnslist _oa.corp.local_192.168.40.20_www.corp.local_192.168.40.20" system_mac="54-89-98-4B-0A-98" com_port="0" bootmode="0" cx="259.000000" cy="538.000000" edit_left="286" edit_top="592">
-            <slot number="slot17" isMainBoard="1">
-                <interface sztype="Ethernet" interfacename="Ethernet" count="1" />
-            </slot>
-        </dev>
         <dev id="C9A6D317-2715-4048-8D69-65E37BD2F4C8" name="Cellphone1" poe="0" model="Cellphone" settings=" -simsta_ip 0.0.0.0  -simsta_mask 0.0.0.0  -simsta_gateway 0.0.0.0  -simsta_mac 54-89-98-ED-33-CE  -simsta_check 0 " system_mac="54-89-98-ED-33-CE" com_port="0" bootmode="0" cx="728.000000" cy="539.000000" edit_left="755" edit_top="593">
             <slot number="slot17" isMainBoard="1" />
-        </dev>
-        <dev id="2F7D225C-8C91-4c47-8EBB-2010FB0D48B3" name="Client1" poe="0" model="Client" settings="-domain 0 -eth 54-89-98-B4-26-66 -ipaddr 192.168.10.253 -ipmask 255.255.255.0 -gateway 192.168.10.1 -ipv6addr 2000::2 -ipv6gateway 2000::1 -prefixlen 64 -ipv4dns 0.0.0.0 -ipv6dns 3000::1 -dnslist NULL" system_mac="54-89-98-75-01-06" com_port="0" bootmode="0" cx="419.000000" cy="666.000000" edit_left="446" edit_top="720">
-            <slot number="slot17" isMainBoard="1">
-                <interface sztype="Ethernet" interfacename="Ethernet" count="1" />
-            </slot>
-        </dev>
-        <dev id="0F778A94-825E-4b15-8468-6FC5EA5A76A4" name="Core LSW" poe="0" model="S5700" settings="" system_mac="4C-1F-CC-CC-59-18" com_port="2002" bootmode="0" cx="616.000000" cy="352.000000" edit_left="643" edit_top="406">
-            <slot number="slot17" isMainBoard="1">
-                <interface sztype="Ethernet" interfacename="GE" count="24" />
-            </slot>
-        </dev>
-        <dev id="7D6C3CF3-2D3E-4b5f-A21F-5D4316987EF9" name="接入交换机LSW1" poe="0" model="S3700" settings="" system_mac="4C-1F-CC-DE-7F-1B" com_port="2003" bootmode="0" cx="378.000000" cy="551.000000" edit_left="405" edit_top="605">
-            <slot number="slot17" isMainBoard="1">
-                <interface sztype="Ethernet" interfacename="Ethernet" count="22" />
-                <interface sztype="Ethernet" interfacename="GE" count="2" />
-            </slot>
-        </dev>
-        <dev id="EFDEFD92-70FF-4611-ABDB-4B542AEB4FC8" name="技术部PC" poe="0" model="PC" settings=" -simpc_ip 192.168.10.254  -simpc_mask 255.255.255.0  -simpc_gateway 192.168.10.1  -simpc_mac 54-89-98-7C-41-B7  -simpc_mc_dstip 0.0.0.0  -simpc_mc_dstmac 00-00-00-00-00-00  -simpc_dns1 192.168.40.10  -simpc_dns2 223.5.5.5  -simpc_ipv6 ::  -simpc_prefix 128  -simpc_gatewayv6 ::  -simpc_dhcp_state 1  -simpc_dhcpv6_state 0  -simpc_dns_auto_state 1  -simpc_igmp_version 1  -simpc_group_ip_start 0.0.0.0  -simpc_src_ip_start 0.0.0.0  -simpc_group_num 0  -simpc_group_step 0  -simpc_src_num 0  -simpc_src_step 0  -simpc_type MODE_IS_INCLUDE " system_mac="54-89-98-7C-41-B7" com_port="0" bootmode="0" cx="306.533020" cy="664.302063" edit_left="333" edit_top="718">
-            <slot number="slot17" isMainBoard="1">
-                <interface sztype="Ethernet" interfacename="Ethernet" count="1" />
-            </slot>
         </dev>
         <dev id="50351ACC-A059-450e-B545-1FA72F8D3CA3" name="接入交换机LSW2" poe="0" model="S3700" settings="" system_mac="4C-1F-CC-9D-0C-40" com_port="2004" bootmode="0" cx="990.000000" cy="344.000000" edit_left="1017" edit_top="398">
             <slot number="slot17" isMainBoard="1">
@@ -80,23 +54,14 @@
                 <interface sztype="Ethernet" interfacename="GE" count="2" />
             </slot>
         </dev>
-        <dev id="1F3FF161-5EBE-4081-8943-D8B44BCC5567" name="市场部PC" poe="0" model="PC" settings=" -simpc_ip 192.168.20.254  -simpc_mask 255.255.255.0  -simpc_gateway 192.168.20.1  -simpc_mac 54-89-98-6C-59-18  -simpc_mc_dstip 0.0.0.0  -simpc_mc_dstmac 00-00-00-00-00-00  -simpc_dns1 192.168.40.10  -simpc_dns2 223.5.5.5  -simpc_ipv6 ::  -simpc_prefix 128  -simpc_gatewayv6 ::  -simpc_dhcp_state 1  -simpc_dhcpv6_state 0  -simpc_dns_auto_state 1  -simpc_igmp_version 1  -simpc_group_ip_start 0.0.0.0  -simpc_src_ip_start 0.0.0.0  -simpc_group_num 0  -simpc_group_step 0  -simpc_src_num 0  -simpc_src_step 0  -simpc_type MODE_IS_INCLUDE " system_mac="54-89-98-6C-59-18" com_port="0" bootmode="0" cx="989.267090" cy="635.978027" edit_left="1016" edit_top="689">
+        <dev id="1F3FF161-5EBE-4081-8943-D8B44BCC5567" name="市场部PC" poe="0" model="PC" settings=" -simpc_ip 0.0.0.0  -simpc_mask 0.0.0.0  -simpc_gateway 0.0.0.0  -simpc_mac 54-89-98-6C-59-18  -simpc_mc_dstip 0.0.0.0  -simpc_mc_dstmac 00-00-00-00-00-00  -simpc_dns1 0.0.0.0  -simpc_dns2 0.0.0.0  -simpc_ipv6 ::  -simpc_prefix 128  -simpc_gatewayv6 ::  -simpc_dhcp_state 1  -simpc_dhcpv6_state 0  -simpc_dns_auto_state 1  -simpc_igmp_version 1  -simpc_group_ip_start 0.0.0.0  -simpc_src_ip_start 0.0.0.0  -simpc_group_num 0  -simpc_group_step 0  -simpc_src_num 0  -simpc_src_step 0  -simpc_type MODE_IS_INCLUDE " system_mac="54-89-98-6C-59-18" com_port="0" bootmode="0" cx="989.267090" cy="635.978027" edit_left="1016" edit_top="689">
             <slot number="slot17" isMainBoard="1">
                 <interface sztype="Ethernet" interfacename="Ethernet" count="1" />
             </slot>
         </dev>
-        <dev id="A028189C-4460-447a-91AB-0C656754F108" name="财务部PC" poe="0" model="PC" settings=" -simpc_ip 192.168.30.254  -simpc_mask 255.255.255.0  -simpc_gateway 192.168.30.1  -simpc_mac 54-89-98-F4-54-0A  -simpc_mc_dstip 0.0.0.0  -simpc_mc_dstmac 00-00-00-00-00-00  -simpc_dns1 192.168.40.10  -simpc_dns2 223.5.5.5  -simpc_ipv6 ::  -simpc_prefix 128  -simpc_gatewayv6 ::  -simpc_dhcp_state 1  -simpc_dhcpv6_state 0  -simpc_dns_auto_state 1  -simpc_igmp_version 1  -simpc_group_ip_start 0.0.0.0  -simpc_src_ip_start 0.0.0.0  -simpc_group_num 0  -simpc_group_step 0  -simpc_src_num 0  -simpc_src_step 0  -simpc_type MODE_IS_INCLUDE " system_mac="54-89-98-F4-54-0A" com_port="0" bootmode="0" cx="985.000000" cy="152.000000" edit_left="1012" edit_top="206">
+        <dev id="A028189C-4460-447a-91AB-0C656754F108" name="财务部PC" poe="0" model="PC" settings=" -simpc_ip 0.0.0.0  -simpc_mask 0.0.0.0  -simpc_gateway 0.0.0.0  -simpc_mac 54-89-98-F4-54-0A  -simpc_mc_dstip 0.0.0.0  -simpc_mc_dstmac 00-00-00-00-00-00  -simpc_dns1 0.0.0.0  -simpc_dns2 0.0.0.0  -simpc_ipv6 ::  -simpc_prefix 128  -simpc_gatewayv6 ::  -simpc_dhcp_state 1  -simpc_dhcpv6_state 0  -simpc_dns_auto_state 1  -simpc_igmp_version 1  -simpc_group_ip_start 0.0.0.0  -simpc_src_ip_start 0.0.0.0  -simpc_group_num 0  -simpc_group_step 0  -simpc_src_num 0  -simpc_src_step 0  -simpc_type MODE_IS_INCLUDE " system_mac="54-89-98-F4-54-0A" com_port="0" bootmode="0" cx="985.000000" cy="152.000000" edit_left="1012" edit_top="206">
             <slot number="slot17" isMainBoard="1">
                 <interface sztype="Ethernet" interfacename="Ethernet" count="1" />
-            </slot>
-        </dev>
-        <dev id="D17DB86D-E7E1-4def-840A-BDB18137C4E0" name="Cloud2" poe="0" model="Cloud" settings="" system_mac="" com_port="0" bootmode="0" cx="498.500000" cy="646.500000" edit_left="541" edit_top="731">
-            <slot number="slot17" isMainBoard="1">
-                <interface sztype="Ethernet" interfacename="Ethernet" count="0" />
-                <interface sztype="Ethernet" interfacename="GE" count="2" />
-                <interface sztype="Serial" interfacename="Serial" count="0" />
-                <interfaceMap sztype="Ethernet" interfacename="GE" displayNo="1" remoteDisplayNo="2" adapterUid="" isOpen="0" udpPort="0" peerIPAdd="0.0.0.0" peerIP="0" peerPort="0" />
-                <interfaceMap sztype="Ethernet" interfacename="GE" displayNo="2" remoteDisplayNo="1" adapterUid="\Device\NPF_{FCB432BC-2396-4199-942F-2B4F250A1D6D}" isOpen="1" udpPort="0" peerIPAdd="0.0.0.0" peerIP="0" peerPort="0" />
             </slot>
         </dev>
         <dev id="F0AE8746-4E66-410c-8C80-B39A41D10424" name="Cloud" poe="0" model="Cloud" settings="" system_mac="" com_port="0" bootmode="0" cx="243.986511" cy="348.693481" edit_left="286" edit_top="433">
@@ -118,6 +83,41 @@
                 <interface category="Ethernet" type="GE" slotIndex="1" cardIndex="0" interfaceIndex="4" />
                 <interface category="Ethernet" type="GE" slotIndex="1" cardIndex="0" interfaceIndex="5" />
                 <interface category="Ethernet" type="GE" slotIndex="1" cardIndex="0" interfaceIndex="6" />
+            </slot>
+        </dev>
+        <dev id="7D6C3CF3-2D3E-4b5f-A21F-5D4316987EF9" name="接入交换机LSW1" poe="0" model="S3700" settings="" system_mac="4C-1F-CC-DE-7F-1B" com_port="2003" bootmode="0" cx="378.000000" cy="551.000000" edit_left="405" edit_top="605">
+            <slot number="slot17" isMainBoard="1">
+                <interface sztype="Ethernet" interfacename="Ethernet" count="22" />
+                <interface sztype="Ethernet" interfacename="GE" count="2" />
+            </slot>
+        </dev>
+        <dev id="0F778A94-825E-4b15-8468-6FC5EA5A76A4" name="Core LSW" poe="0" model="S5700" settings="" system_mac="4C-1F-CC-CC-59-18" com_port="2002" bootmode="0" cx="616.000000" cy="352.000000" edit_left="643" edit_top="406">
+            <slot number="slot17" isMainBoard="1">
+                <interface sztype="Ethernet" interfacename="GE" count="24" />
+            </slot>
+        </dev>
+        <dev id="EFDEFD92-70FF-4611-ABDB-4B542AEB4FC8" name="技术部PC" poe="0" model="PC" settings=" -simpc_ip 192.168.10.254  -simpc_mask 255.255.255.0  -simpc_gateway 192.168.10.1  -simpc_mac 54-89-98-7C-41-B7  -simpc_mc_dstip 0.0.0.0  -simpc_mc_dstmac 00-00-00-00-00-00  -simpc_dns1 192.168.40.10  -simpc_dns2 223.5.5.5  -simpc_ipv6 ::  -simpc_prefix 128  -simpc_gatewayv6 ::  -simpc_dhcp_state 1  -simpc_dhcpv6_state 0  -simpc_dns_auto_state 1  -simpc_igmp_version 1  -simpc_group_ip_start 0.0.0.0  -simpc_src_ip_start 0.0.0.0  -simpc_group_num 0  -simpc_group_step 0  -simpc_src_num 0  -simpc_src_step 0  -simpc_type MODE_IS_INCLUDE " system_mac="54-89-98-7C-41-B7" com_port="0" bootmode="0" cx="306.533020" cy="664.302063" edit_left="333" edit_top="718">
+            <slot number="slot17" isMainBoard="1">
+                <interface sztype="Ethernet" interfacename="Ethernet" count="1" />
+            </slot>
+        </dev>
+        <dev id="18CC0DEE-8CA8-45a5-874F-547FBE8CC249" name="Cloud4" poe="0" model="Cloud" settings="" system_mac="" com_port="0" bootmode="0" cx="497.500000" cy="652.500000" edit_left="540" edit_top="737">
+            <slot number="slot17" isMainBoard="1">
+                <interface sztype="Ethernet" interfacename="Ethernet" count="0" />
+                <interface sztype="Ethernet" interfacename="GE" count="2" />
+                <interface sztype="Serial" interfacename="Serial" count="0" />
+                <interfaceMap sztype="Ethernet" interfacename="GE" displayNo="1" remoteDisplayNo="2" adapterUid="" isOpen="0" udpPort="0" peerIPAdd="0.0.0.0" peerIP="0" peerPort="0" />
+                <interfaceMap sztype="Ethernet" interfacename="GE" displayNo="2" remoteDisplayNo="1" adapterUid="\Device\NPF_{FCB432BC-2396-4199-942F-2B4F250A1D6D}" isOpen="1" udpPort="0" peerIPAdd="0.0.0.0" peerIP="0" peerPort="0" />
+            </slot>
+        </dev>
+        <dev id="2F7D225C-8C91-4c47-8EBB-2010FB0D48B3" name="Client1" poe="0" model="Client" settings="-domain 0 -eth 54-89-98-B4-26-66 -ipaddr 192.168.10.253 -ipmask 255.255.255.0 -gateway 192.168.10.1 -ipv6addr 2000::2 -ipv6gateway 2000::1 -prefixlen 64 -ipv4dns 0.0.0.0 -ipv6dns 3000::1 -dnslist NULL" system_mac="54-89-98-38-36-7C" com_port="0" bootmode="0" cx="419.000000" cy="666.000000" edit_left="446" edit_top="720">
+            <slot number="slot17" isMainBoard="1">
+                <interface sztype="Ethernet" interfacename="Ethernet" count="1" />
+            </slot>
+        </dev>
+        <dev id="66DFCBAE-9E8B-45fe-A507-8189BAA6B093" name="Server1" poe="0" model="Server" settings="-domain 0 -eth 54-89-98-66-74-70 -ipaddr 192.168.10.20 -ipmask 255.255.255.0 -gateway 192.168.10.1 -ipv6addr 2000::2 -ipv6gateway 2000::1 -prefixlen 64 -ipv4dns 192.168.40.10 -ipv6dns 3000::1 -dnslist _oa.corp.local_192.168.40.20_www.corp.local_192.168.40.20" system_mac="54-89-98-3A-60-BE" com_port="0" bootmode="0" cx="156.000000" cy="613.000000" edit_left="183" edit_top="667">
+            <slot number="slot17" isMainBoard="1">
+                <interface sztype="Ethernet" interfacename="Ethernet" count="1" />
             </slot>
         </dev>
     </devices>
@@ -164,14 +164,14 @@
         <line srcDeviceID="0F778A94-825E-4b15-8468-6FC5EA5A76A4" destDeviceID="90162924-0986-4424-A321-929776A5A609">
             <interfacePair lineName="Copper" srcIndex="5" srcBoundRectIsMoved="0" srcBoundRect_X="671.963623" srcBoundRect_Y="411.030365" srcOffset_X="0.000000" srcOffset_Y="0.000000" tarIndex="0" tarBoundRectIsMoved="0" tarBoundRect_X="784.036377" tarBoundRect_Y="534.969604" tarOffset_X="0.000000" tarOffset_Y="0.000000" />
         </line>
-        <line srcDeviceID="0F778A94-825E-4b15-8468-6FC5EA5A76A4" destDeviceID="66DFCBAE-9E8B-45fe-A507-8189BAA6B093">
-            <interfacePair lineName="Copper" srcIndex="10" srcBoundRectIsMoved="0" srcBoundRect_X="604.702454" srcBoundRect_Y="398.953339" srcOffset_X="0.000000" srcOffset_Y="0.000000" tarIndex="0" tarBoundRectIsMoved="0" tarBoundRect_X="324.297546" tarBoundRect_Y="545.046631" tarOffset_X="0.000000" tarOffset_Y="0.000000" />
-        </line>
         <line srcDeviceID="7D6C3CF3-2D3E-4b5f-A21F-5D4316987EF9" destDeviceID="2F7D225C-8C91-4c47-8EBB-2010FB0D48B3">
             <interfacePair lineName="Copper" srcIndex="1" srcBoundRectIsMoved="0" srcBoundRect_X="419.501862" srcBoundRect_Y="618.675964" srcOffset_X="0.000000" srcOffset_Y="0.000000" tarIndex="0" tarBoundRectIsMoved="0" tarBoundRect_X="431.498138" tarBoundRect_Y="652.324036" tarOffset_X="0.000000" tarOffset_Y="0.000000" />
         </line>
-        <line srcDeviceID="7D6C3CF3-2D3E-4b5f-A21F-5D4316987EF9" destDeviceID="D17DB86D-E7E1-4def-840A-BDB18137C4E0">
-            <interfacePair lineName="Copper" srcIndex="23" srcBoundRectIsMoved="0" srcBoundRect_X="438.455261" srcBoundRect_Y="605.305359" srcOffset_X="0.000000" srcOffset_Y="0.000000" tarIndex="0" tarBoundRectIsMoved="0" tarBoundRect_X="491.110504" tarBoundRect_Y="648.281372" tarOffset_X="0.000000" tarOffset_Y="0.000000" />
+        <line srcDeviceID="7D6C3CF3-2D3E-4b5f-A21F-5D4316987EF9" destDeviceID="18CC0DEE-8CA8-45a5-874F-547FBE8CC249">
+            <interfacePair lineName="Copper" srcIndex="2" srcBoundRectIsMoved="0" srcBoundRect_X="437.633514" srcBoundRect_Y="606.282349" srcOffset_X="0.000000" srcOffset_Y="0.000000" tarIndex="0" tarBoundRectIsMoved="0" tarBoundRect_X="491.335907" tarBoundRect_Y="652.824463" tarOffset_X="0.000000" tarOffset_Y="0.000000" />
+        </line>
+        <line srcDeviceID="7D6C3CF3-2D3E-4b5f-A21F-5D4316987EF9" destDeviceID="66DFCBAE-9E8B-45fe-A507-8189BAA6B093">
+            <interfacePair lineName="Copper" srcIndex="3" srcBoundRectIsMoved="0" srcBoundRect_X="363.407806" srcBoundRect_Y="589.615845" srcOffset_X="0.000000" srcOffset_Y="0.000000" tarIndex="0" tarBoundRectIsMoved="0" tarBoundRect_X="224.592194" tarBoundRect_Y="628.384155" tarOffset_X="0.000000" tarOffset_Y="0.000000" />
         </line>
     </lines>
     <shapes />
