@@ -47,6 +47,17 @@ flowchart TD
 4. **内存**：分配 `1024 MB`（若电脑内存充裕可分配 `2048 MB`）；**CPU**：分配 `1` 核；
 5. **虚拟硬盘**：选择“现在创建虚拟硬盘” $\rightarrow$ VDI 格式 $\rightarrow$ 动态分配 $\rightarrow$ 大小设为 `20 GB` $\rightarrow$ 点击“完成”。
 
+#### 初始化密码
+
+1. Your name：Ops-Linux01
+2. server name：ops-linux01
+3. username：admins
+4. password：Admin@2026!
+
+
+
+
+
 ---
 
 ### 2. 【关键】配置网络适配器与混杂模式
