@@ -15,3 +15,7 @@ desktop.ini
 .cache/
 chapter*.md
 
+# Vibe Coding local-only files (永久不提交推送，只放本地)
+AGENTS.md
+docs/archive/
+
