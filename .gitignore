@@ -19,3 +19,13 @@ chapter*.md
 AGENTS.md
 docs/archive/
 
+# 大体积参考资料、题库与压缩包（永久仅保存在本地供 AI 读取，不上传 Git 远端）
+*.zip
+*.rar
+*.7z
+*.tar.gz
+*.iso
+*.mp4
+*.mkv
+**/Reference resources/
+
